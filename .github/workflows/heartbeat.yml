@@ -1,0 +1,19 @@
+name: heartbeat
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Ping
+        env:
+          JOB_URL: ${{ secrets.JOB_URL }}
+          JOB_TOKEN: ${{ secrets.JOB_TOKEN }}
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -m 310 -H "Authorization: Bearer $JOB_TOKEN" "$JOB_URL")
+          echo "status $code"
+          test "$code" = "200"
